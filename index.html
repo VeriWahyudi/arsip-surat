@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arsip Surat Madrasah</title>
+<style>
+  :root {
+    --latar: #e9edf1; --kertas: #ffffff; --tinta: #17263a; --redup: #536173;
+    --garis: #c3ccd6; --aksen: #1d4f91; --aksen-muda: #dce7f5; --bahaya: #a12b2b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--latar); color: var(--tinta); font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+  .wadah { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .sub { margin: 4px 0 22px; color: var(--redup); }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--garis); background: var(--kertas); border-radius: 6px; padding: 9px 14px; min-height: 42px; }
+  button:hover:not(:disabled) { border-color: var(--aksen); }
+  button:disabled { opacity: .55; cursor: default; }
+  button.utama { background: var(--aksen); border-color: var(--aksen); color: #fff; }
+  :focus-visible { outline: 3px solid #6d9fdd; outline-offset: 2px; }
+  form { display: flex; gap: 8px; }
+  form input { flex: 1; min-width: 0; padding: 11px 14px; border: 1px solid var(--garis); border-radius: 6px; background: var(--kertas); }
+  .contoh { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 20px; }
+  .contoh button { font-size: .9rem; padding: 5px 11px; min-height: 36px; background: transparent; }
+  .mesin { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--garis); border: 1px solid var(--garis); border-radius: 8px; overflow: hidden; margin-bottom: 26px; }
+  .mesin > div { background: var(--kertas); padding: 14px 16px; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+  .mesin p { margin: 0; font-size: .9rem; color: var(--redup); overflow-wrap: anywhere; }
+  .mesin button { flex: none; }
+  .dua { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px; align-items: start; }
+  #jawaban { background: var(--aksen-muda); border-radius: 8px; padding: 16px 18px; margin-bottom: 20px; }
+  #jawaban p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #jawaban .catatan { margin-top: 10px; font-size: .88rem; color: var(--redup); }
+  .kepala-daftar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .kepala-daftar h2 { margin: 0; }
+  select { padding: 7px 10px; border: 1px solid var(--garis); border-radius: 6px; background: var(--kertas); }
+  #daftar { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--garis); }
+  #daftar li { border-bottom: 1px solid var(--garis); }
+  #daftar button { width: 100%; text-align: left; background: transparent; border: 0; border-radius: 0; padding: 12px 10px; }
+  #daftar button:hover { background: #f5f7fa; }
+  #daftar button[aria-pressed="true"] { background: var(--kertas); }
+  #daftar strong, #daftar span { display: block; }
+  #daftar span { font-size: .88rem; color: var(--redup); }
+  .kosong { padding: 14px 10px; color: var(--redup); }
+  #surat { background: var(--kertas); padding: 40px 44px 52px; box-shadow: 0 1px 4px rgba(23,38,58,.2); font-family: "Times New Roman", Times, serif; font-size: 1.06rem; position: sticky; top: 20px; }
+  #surat .kop { text-align: center; border-bottom: 3px double var(--tinta); padding-bottom: 12px; margin-bottom: 20px; font-weight: bold; font-size: 1.2rem; }
+  #surat dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0 0 20px; }
+  #surat dt { color: var(--redup); }
+  #surat dd { margin: 0; overflow-wrap: anywhere; }
+  #surat .isi { margin: 0; line-height: 1.65; }
+  .galat { color: var(--bahaya) !important; }
+  @media (max-width: 800px) {
+    .dua, .mesin { grid-template-columns: 1fr; }
+    #surat { position: static; padding: 26px 22px 34px; }
+  }
+</style>
+</head>
+<body>
+<div class="wadah">
+  <header>
+    <h1>Arsip Surat Madrasah</h1>
+    <p class="sub">Versi demo. Semua surat di halaman ini adalah data contoh.</p>
+  </header>
+
+  <main>
+    <form id="form">
+      <input id="tanya" type="text" maxlength="300" autocomplete="off" aria-label="Pertanyaan tentang arsip surat" placeholder="Contoh: kapan rapat komite?">
+      <button class="utama" id="kirim">Cari</button>
+    </form>
+    <div class="contoh" id="contoh">
+      <button type="button">Rapat wali murid bulan Agustus</button>
+      <button type="button">Kapan batas laporan dana BOS?</button>
+      <button type="button">Surat tentang perlombaan siswa</button>
+    </div>
+
+    <section class="mesin" aria-label="Pengaturan AI">
+      <div>
+        <div><h2>Pencarian makna</h2><p id="status-makna" aria-live="polite">Belum aktif. Pencarian memakai kata yang sama. Unduhan pertama sekitar 120 MB.</p></div>
+        <button type="button" id="aktif-makna">Aktifkan</button>
+      </div>
+      <div>
+        <div><h2>Gen AI</h2><p id="status-gen" aria-live="polite">Belum aktif. Unduhan pertama sekitar 1 GB, perlu Chrome atau Edge terbaru.</p></div>
+        <button type="button" id="aktif-gen">Aktifkan</button>
+      </div>
+    </section>
+
+    <div class="dua">
+      <div>
+        <section id="jawaban" hidden>
+          <h2>Jawaban</h2>
+          <p id="teks-jawaban"></p>
+          <p class="catatan" id="catatan"></p>
+        </section>
+        <section>
+          <div class="kepala-daftar">
+            <h2 id="judul-daftar">Semua surat</h2>
+            <select id="jenis" aria-label="Saring jenis surat">
+              <option value="">Masuk dan keluar</option>
+              <option value="Masuk">Surat masuk</option>
+              <option value="Keluar">Surat keluar</option>
+            </select>
+          </div>
+          <ul id="daftar"></ul>
+        </section>
+      </div>
+      <article id="surat" aria-label="Isi surat"></article>
+    </div>
+  </main>
+</div>
+
+<script src="data-surat.js"></script>
+<script>
+// ===== PENGATURAN =====
+const URL_TRANSFORMERS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0";
+const URL_WEBLLM = "https://esm.run/@mlc-ai/web-llm@0.2.89";
+const MODEL_MAKNA = "Xenova/paraphrase-multilingual-MiniLM-L12-v2";
+const MODEL_GEN = "Qwen2.5-1.5B-Instruct";
+const JUMLAH_SUMBER = 3;      // banyaknya surat yang diberikan ke Gen AI
+const BATAS_MIRIP = 0.35;     // nilai awal; sesuaikan dari hasil pengujian
+
+const el = id => document.getElementById(id);
+const BULAN = ["januari","februari","maret","april","mei","juni","juli","agustus","september","oktober","november","desember"];
+const KATA_UMUM = new Set("yang dan di ke dari untuk pada dengan ini itu ada apa kapan siapa mana dimana berapa bagaimana tentang surat cari carikan tolong bulan tahun tanggal adalah saya kami akan atau".split(" "));
+
+let modelMakna = null, vektorSurat = [], mesinGen = null;
+let hasil = null, terpilih = null, sibuk = false;
+
+function tanggalIndo(t) {
+  const [y, m, d] = t.split("-").map(Number);
+  const b = BULAN[m - 1];
+  return `${d} ${b[0].toUpperCase()}${b.slice(1)} ${y}`;
+}
+const teksSurat = s => `${s.perihal}. ${s.pihak}. ${s.isi}`;
+const pecahKata = t => t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+
+// ===== 1. RETRIEVAL: mencari surat =====
+const kataSurat = DATA_SURAT.map(s =>
+  new Set(pecahKata(`${s.nomor} ${s.kategori} ${teksSurat(s)}`)));
+
+// Bagian kata kunci pertanyaan yang ditemukan di surat (0 sampai 1).
+// Kata yang jarang muncul di arsip diberi bobot lebih besar.
+function skorKata(kunci, i) {
+  let cocok = 0, total = 0;
+  for (const k of kunci) {
+    const n = kataSurat.filter(set => set.has(k)).length;
+    const bobot = Math.log(1 + (DATA_SURAT.length + 1) / (n + 1));
+    total += bobot;
+    if (kataSurat[i].has(k)) cocok += bobot;
+  }
+  return total ? cocok / total : 0;
+}
+
+async function buatVektor(teks) {
+  const keluaran = await modelMakna(teks, { pooling: "mean", normalize: true });
+  return keluaran.tolist();
+}
+const kemiripan = (a, b) => a.reduce((jml, x, i) => jml + x * b[i], 0); // cosine similarity
+
+async function cariSurat(pertanyaan) {
+  const semua = pecahKata(pertanyaan);
+  const bulan = BULAN.findIndex(b => semua.includes(b));
+  const kunci = [...new Set(semua)].filter(k => !KATA_UMUM.has(k) && !BULAN.includes(k));
+  const vektorTanya = modelMakna ? (await buatVektor([pertanyaan]))[0] : null;
+
+  let calon = DATA_SURAT.map((surat, i) => {
+    const kata = skorKata(kunci, i);
+    const makna = vektorTanya ? kemiripan(vektorTanya, vektorSurat[i]) : 0;
+    return {
+      surat, kata, makna,
+      skor: vektorTanya ? 0.75 * makna + 0.25 * kata : kata
+    };
+  });
+
+  // Jika nama bulan disebut, ambil surat bertanggal atau berisi bulan itu.
+  if (bulan >= 0) {
+    calon = calon.filter(c =>
+      Number(c.surat.tanggal.slice(5, 7)) === bulan + 1 ||
+      pecahKata(c.surat.isi).includes(BULAN[bulan]));
+    if (!kunci.length) return calon.map(c => c.surat);
+  }
+  return calon
+    .filter(c => c.kata > 0 && !vektorTanya || vektorTanya && (c.makna >= BATAS_MIRIP || c.kata >= 0.6))
+    .sort((a, b) => b.skor - a.skor)
+    .slice(0, 5)
+    .map(c => c.surat);
+}
+
+// ===== 2. AUGMENTED: pertanyaan digabung dengan isi surat =====
+function susunPerintah(pertanyaan, sumber) {
+  const konteks = sumber.map(s =>
+    `[Surat nomor ${s.nomor}]\nTanggal surat: ${tanggalIndo(s.tanggal)}\nJenis: ${s.jenis}\nPihak: ${s.pihak}\nPerihal: ${s.perihal}\nIsi: ${s.isi}`
+  ).join("\n\n");
+  return [
+    { role: "system", content: "Anda petugas arsip surat madrasah. Jawab dalam bahasa Indonesia, singkat, paling banyak 3 kalimat. Gunakan hanya informasi dari surat yang diberikan. Sebutkan nomor surat sumbernya. Jika jawabannya tidak ada di surat, tulis: Informasi tidak ditemukan di arsip." },
+    { role: "user", content: `ARSIP SURAT:\n\n${konteks}\n\nPERTANYAAN: ${pertanyaan}` }
+  ];
+}
+
+// ===== 3. GENERATION: Gen AI menulis jawaban =====
+async function tulisJawaban(pertanyaan, sumber) {
+  const aliran = await mesinGen.chat.completions.create({
+    messages: susunPerintah(pertanyaan, sumber),
+    temperature: 0.1, max_tokens: 220, stream: true
+  });
+  let teks = "";
+  for await (const bagian of aliran) {
+    teks += bagian.choices[0]?.delta?.content || "";
+    el("teks-jawaban").textContent = teks;
+  }
+}
+
+// ===== TAMPILAN =====
+function tampilkanSurat(s) {
+  terpilih = s ? s.id : null;
+  const kotak = el("surat");
+  kotak.replaceChildren();
+  if (!s) { kotak.textContent = "Tidak ada surat untuk ditampilkan."; return; }
+  const buat = (tag, teks, kelas) => {
+    const e = document.createElement(tag);
+    e.textContent = teks;
+    if (kelas) e.className = kelas;
+    return e;
+  };
+  const dl = document.createElement("dl");
+  [["Nomor", s.nomor], ["Tanggal", tanggalIndo(s.tanggal)], ["Jenis", `Surat ${s.jenis.toLowerCase()}`],
+   ["Kategori", s.kategori], [s.jenis === "Masuk" ? "Dari" : "Kepada", s.pihak], ["Perihal", s.perihal]]
+    .forEach(([a, b]) => dl.append(buat("dt", a), buat("dd", b)));
+  kotak.append(buat("div", s.jenis === "Masuk" ? s.pihak : "Madrasah Contoh", "kop"), dl, buat("p", s.isi, "isi"));
+}
+
+function tampilkanDaftar() {
+  const jenis = el("jenis").value;
+  const isi = (hasil || DATA_SURAT).filter(s => !jenis || s.jenis === jenis);
+  el("judul-daftar").textContent = hasil ? `Surat ditemukan (${isi.length})` : `Semua surat (${isi.length})`;
+  if (!isi.some(s => s.id === terpilih)) tampilkanSurat(isi[0]);
+  el("daftar").replaceChildren(...isi.map(s => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    const judul = document.createElement("strong"), ket = document.createElement("span");
+    judul.textContent = s.perihal;
+    ket.textContent = `${s.nomor}, ${tanggalIndo(s.tanggal)}`;
+    b.type = "button";
+    b.setAttribute("aria-pressed", s.id === terpilih);
+    b.append(judul, ket);
+    b.onclick = () => {
+      tampilkanSurat(s);
+      document.querySelectorAll("#daftar button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      if (matchMedia("(max-width: 800px)").matches) el("surat").scrollIntoView({ block: "start" });
+    };
+    li.append(b);
+    return li;
+  }));
+  if (!isi.length) {
+    const li = document.createElement("li");
+    li.className = "kosong";
+    li.textContent = "Tidak ada surat yang cocok. Coba kata lain atau ubah saringan.";
+    el("daftar").append(li);
+  }
+}
+
+async function tanyakan() {
+  const pertanyaan = el("tanya").value.trim();
+  if (sibuk) return;
+  if (!pertanyaan) {
+    hasil = null; el("jawaban").hidden = true; tampilkanDaftar(); return;
+  }
+  sibuk = true;
+  el("kirim").disabled = true;
+  el("jawaban").hidden = false;
+  el("teks-jawaban").className = "";
+  el("teks-jawaban").textContent = "Mencari surat...";
+  el("catatan").textContent = "";
+  try {
+    hasil = await cariSurat(pertanyaan);
+    el("jenis").value = "";
+    terpilih = null;
+    tampilkanDaftar();
+    if (!hasil.length) {
+      el("teks-jawaban").textContent = "Informasi tidak ditemukan di arsip.";
+    } else if (!mesinGen) {
+      el("teks-jawaban").textContent = `Surat paling cocok: "${hasil[0].perihal}", nomor ${hasil[0].nomor}.`;
+      el("catatan").textContent = "Ini hasil pencarian saja. Aktifkan Gen AI untuk mendapat jawaban dalam kalimat.";
+    } else {
+      const sumber = hasil.slice(0, JUMLAH_SUMBER);
+      el("teks-jawaban").textContent = "Menyusun jawaban...";
+      await tulisJawaban(pertanyaan, sumber);
+      el("catatan").textContent = `Ditulis oleh AI dan bisa keliru. Periksa surat sumber: ${sumber.map(s => s.nomor).join("; ")}.`;
+    }
+  } catch (e) {
+    console.error(e);
+    el("teks-jawaban").className = "galat";
+    el("teks-jawaban").textContent = "Jawaban gagal dibuat. Muat ulang halaman, lalu coba lagi.";
+  } finally {
+    sibuk = false;
+    el("kirim").disabled = false;
+  }
+}
+
+// ===== MENGAKTIFKAN MODEL =====
+async function aktifkan(tombol, status, proses) {
+  el(tombol).disabled = true;
+  el(status).className = "";
+  try {
+    await proses(t => { el(status).textContent = t; });
+    el(tombol).textContent = "Aktif";
+  } catch (e) {
+    console.error(e);
+    el(status).className = "galat";
+    el(status).textContent = e.pesan || "Gagal dimuat. Periksa koneksi internet, lalu coba lagi.";
+    el(tombol).disabled = false;
+  }
+}
+
+el("aktif-makna").onclick = () => aktifkan("aktif-makna", "status-makna", async lapor => {
+  lapor("Menyiapkan unduhan...");
+  const { pipeline } = await import(URL_TRANSFORMERS);
+  const model = await pipeline("feature-extraction", MODEL_MAKNA, {
+    dtype: "q8",
+    progress_callback: p => {
+      if (p.status === "progress" && p.file?.endsWith(".onnx")) lapor(`Mengunduh model: ${Math.round(p.progress)}%`);
+    }
+  });
+  lapor("Membaca isi surat...");
+  const keluaran = await model(DATA_SURAT.map(teksSurat), { pooling: "mean", normalize: true });
+  vektorSurat = keluaran.tolist();
+  modelMakna = model;
+  lapor("Aktif. Surat dicari berdasarkan makna.");
+});
+
+el("aktif-gen").onclick = () => aktifkan("aktif-gen", "status-gen", async lapor => {
+  const gpu = await navigator.gpu?.requestAdapter();
+  if (!gpu) throw { pesan: "Perangkat atau browser ini tidak mendukung WebGPU. Coba Chrome atau Edge terbaru di laptop lain. Pencarian tetap bisa dipakai." };
+  lapor("Menyiapkan unduhan...");
+  const { CreateMLCEngine } = await import(URL_WEBLLM);
+  const versi = gpu.features.has("shader-f16") ? "q4f16_1" : "q4f32_1";
+  mesinGen = await CreateMLCEngine(`${MODEL_GEN}-${versi}-MLC`, {
+    initProgressCallback: p => lapor(`Memuat model: ${Math.round((p.progress || 0) * 100)}%`)
+  });
+  lapor("Aktif. Jawaban ditulis dari surat yang ditemukan.");
+});
+
+el("form").onsubmit = e => { e.preventDefault(); tanyakan(); };
+el("jenis").onchange = tampilkanDaftar;
+el("contoh").onclick = e => {
+  if (e.target.tagName === "BUTTON" && !sibuk) { el("tanya").value = e.target.textContent; tanyakan(); }
+};
+tampilkanDaftar();
+</script>
+</body>
+</html>
